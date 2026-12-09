@@ -1,0 +1,214 @@
+
+#include <stdio.h>
+#define MAX 50
+
+struct Employee
+{
+    int id;
+    char name[50];
+    float salary;
+};
+
+void addEmployee(struct Employee e[], int *count)
+{
+    int i;
+    if (*count >= MAX)
+    {
+        printf("Employee list is full!\n");
+        return;
+    }
+
+    printf("Enter Employee ID: ");
+    scanf("%d", &e[*count].id);
+
+    for (i = 0; i < *count; i++)
+    {
+        if (e[i].id == e[*count].id)
+        {
+            printf("Employee ID already exists!\n");
+            return;
+        }
+    }
+
+    printf("Enter Employee Name: ");
+    scanf("%49s", e[*count].name);
+    printf("Enter Monthly Salary: ");
+    scanf("%f", &e[*count].salary);
+
+    if (e[*count].salary < 0)
+    {
+        printf("Invalid salary!\n");
+        return;
+    }
+
+    (*count)++;
+    printf("Employee added successfully!\n");
+}
+
+void displayEmployees(struct Employee e[], int count)
+{
+    int i;
+    if (count == 0)
+    {
+        printf("No employee records found!\n");
+        return;
+    }
+
+    printf("\n%-10s %-15s %-12s\n", "ID", "Name", "Salary");
+    for (i = 0; i < count; i++)
+        printf("%-10d %-15s Rs.%.2f\n",
+               e[i].id, e[i].name, e[i].salary);
+}
+
+void searchEmployee(struct Employee e[], int count)
+{
+    int id, i;
+    printf("Enter Employee ID to search: ");
+    scanf("%d", &id);
+
+    for (i = 0; i < count; i++)
+    {
+        if (e[i].id == id)
+        {
+            printf("\nRecord Found!\n");
+            printf("ID: %d\nName: %s\nSalary: Rs.%.2f\n",
+                   e[i].id, e[i].name, e[i].salary);
+            return;
+        }
+    }
+    printf("Employee not found!\n");
+}
+
+void deleteEmployee(struct Employee e[], int *count)
+{
+    int id, i, j;
+    printf("Enter Employee ID to delete: ");
+    scanf("%d", &id);
+
+    for (i = 0; i < *count; i++)
+    {
+        if (e[i].id == id)
+        {
+            for (j = i; j < *count - 1; j++)
+                e[j] = e[j + 1];
+            (*count)--;
+            printf("Record deleted successfully!\n");
+            return;
+        }
+    }
+    printf("Employee not found!\n");
+}
+
+void showHighestPaid(struct Employee e[], int count)
+{
+    int i, high = 0;
+    if (count == 0)
+    {
+        printf("No employee records found!\n");
+        return;
+    }
+
+    for (i = 1; i < count; i++)
+        if (e[i].salary > e[high].salary)
+            high = i;
+
+    printf("\nHighest Paid Employee: %s (ID: %d)\n",
+           e[high].name, e[high].id);
+    printf("Monthly Salary: Rs.%.2f\n", e[high].salary);
+}
+
+void saveToFile(struct Employee e[], int count)
+{
+    int i;
+    FILE *fp = fopen("employees.txt", "w");
+
+    if (fp == NULL)
+    {
+        printf("File saving failed!\n");
+        return;
+    }
+
+    for (i = 0; i < count; i++)
+        fprintf(fp, "%d %s %.2f\n",
+                e[i].id, e[i].name, e[i].salary);
+
+    fclose(fp);
+    printf("Records saved to employees.txt\n");
+}
+
+int main()
+{
+    struct Employee e[MAX];
+    int count = 0, choice;
+
+    do
+    {
+        printf("\n===== EMPLOYEE PAYROLL MANAGEMENT SYSTEM =====\n");
+        printf("1. Add Employee\n");
+        printf("2. Display All Employees\n");
+        printf("3. Search Employee\n");
+        printf("4. Delete Employee\n");
+        printf("5. Show Highest Paid Employee\n");
+        printf("6. Save and Exit\n");
+        printf("Enter your choice: ");
+        scanf("%d", &choice);
+
+        switch (choice)
+        {
+            case 1: addEmployee(e, &count); break;
+            case 2: displayEmployees(e, count); break;
+            case 3: searchEmployee(e, count); break;
+            case 4: deleteEmployee(e, &count); break;
+            case 5: showHighestPaid(e, count); break;
+            case 6: saveToFile(e, count); break;
+            default: printf("Invalid choice!\n");
+        }
+    } while (choice != 6);
+
+    printf("\nThank you! Goodbye.\n");
+    return 0;
+}
+OUTPUT:
+
+===== EMPLOYEE PAYROLL MANAGEMENT SYSTEM =====
+1. Add Employee
+2. Display All Employees
+3. Search Employee
+4. Delete Employee
+5. Show Highest Paid Employee
+6. Save and Exit
+Enter your choice: 1
+
+Enter Employee ID: 101
+Enter Employee Name: Arun
+Enter Monthly Salary: 25000
+Employee added successfully!
+
+Enter your choice: 1
+Enter Employee ID: 102
+Enter Employee Name: Priya
+Enter Monthly Salary: 30000
+Employee added successfully!
+
+Enter your choice: 2
+
+ID         Name            Salary
+101        Arun            Rs.25000.00
+102        Priya           Rs.30000.00
+
+Enter your choice: 5
+Highest Paid Employee: Priya (ID: 102)
+Monthly Salary: Rs.30000.00
+
+Enter your choice: 6
+Records saved to employees.txt
+Thank you! Goodbye.
+
+
+
+
+
+
+
+
+
